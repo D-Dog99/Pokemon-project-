@@ -1,0 +1,132 @@
+import random
+
+
+def choose_starter():
+    """Randomly assigns the player a partner Pokémon from a list for each run."""
+    starters = ["Pikachu", "infernape", "oshawott", "decidueye", "krookodile"]
+    partner = random.choice(starters)
+    return partner
+
+
+def spawn_wild_pokemon():
+    """Selects a random wild Pokémon from a list and returns its name, HP, and max damage."""
+    wild_list = ["Falinks", "Tyranitar", "gholdengo", "lilligant", "sharpedo"]
+    wild_name = random.choice(wild_list)
+
+    if wild_name == "Falinks":
+        return wild_name, 50, 12
+    elif wild_name == "Tyranitar":
+        return wild_name, 80, 20
+    elif wild_name == "gholdengo":
+        return wild_name, 70, 18
+    elif wild_name == "lilligant":
+        return wild_name, 65, 17
+    elif wild_name == "sharpedo":
+        return wild_name, 55, 14
+    else:  # Fallback
+        return wild_name, 40, 10
+
+
+def player_fight(partner_name, wild_name, wild_hp):
+    """Handles the partner Pokémon's attack with a random chance to hit."""
+    hit_chance = random.randint(1, 100)
+
+    if hit_chance <= 85:  # 85% accuracy
+        damage = random.randint(10, 20)
+        wild_hp -= damage
+        print(f"{partner_name} used Tackle on wild {wild_name} for {damage} damage!")
+    else:
+        print(f"{partner_name} attacked, but wild {wild_name} dodged it!")
+
+    return wild_hp
+
+
+def player_run(wild_name):
+    """Handles attempting to flee from battle with a random chance of success."""
+    run_chance = random.randint(1, 100)
+
+    if run_chance <= 60:  # 60% chance to escape
+        print(f"Got away safely from wild {wild_name}!")
+        return True
+    else:
+        print(f"Can't escape! Wild {wild_name} blocked the exit!")
+        return False
+
+
+def player_use_item(partner_name, partner_hp, potions):
+    """Handles using a Potion with a random chance of success."""
+    if potions <= 0:
+        print("Your bag is empty—no Potions left!")
+        return partner_hp, potions
+
+    potions -= 1
+    use_chance = random.randint(1, 100)
+
+    if use_chance <= 90:  # 90% chance to apply cleanly
+        heal_amount = random.randint(15, 30)
+        partner_hp += heal_amount
+        print(f"You used a Potion! {partner_name} recovered {heal_amount} HP!")
+    else:
+        print(f"Wild {partner_name} flinched and knocked the Potion out of your hand!")
+
+    return partner_hp, potions
+
+
+def wild_attack(wild_name, max_damage, partner_name, partner_hp):
+    """Handles the wild Pokémon's turn to attack."""
+    hit_chance = random.randint(1, 100)
+
+    if hit_chance <= 75:  # 75% accuracy
+        damage = random.randint(3, max_damage)
+        partner_hp -= damage
+        print(f"Wild {wild_name} attacked {partner_name} for {damage} damage!")
+    else:
+        print(f"Wild {wild_name}'s attack missed!")
+
+    return partner_hp
+
+
+def main():
+    partner_name = choose_starter()
+    partner_hp = 100
+    potions = 3
+    fainted_wild_count = 0
+
+    print("=== POKÉMON MYSTERY CAVERN ===")
+    print(f"Your random partner for this run is {partner_name}!\n")
+
+    # Outer while loop: continues while your Pokémon still has HP
+    while partner_hp > 0:
+        wild_name, wild_hp, wild_max_dmg = spawn_wild_pokemon()
+        print(f"\nA wild {wild_name} appeared! (HP: {wild_hp})")
+
+        # Inner while loop: runs the current encounter
+        while wild_hp > 0 and partner_hp > 0:
+            print(f"\n{partner_name} HP: {partner_hp} | Potions: {potions} | Wild {wild_name} HP: {wild_hp}")
+            choice = input("Choose an action - [1] Fight, [2] Run, [3] Bag (Potion): ").strip()
+
+            if choice == "1":
+                wild_hp = player_fight(partner_name, wild_name, wild_hp)
+            elif choice == "2":
+                escaped = player_run(wild_name)
+                if escaped:
+                    break
+            elif choice == "3":
+                partner_hp, potions = player_use_item(partner_name, partner_hp, potions)
+            else:
+                print("Invalid command! You hesitated and lost your turn.")
+
+            # Wild Pokémon attacks if it hasn't fainted
+            if wild_hp > 0:
+                partner_hp = wild_attack(wild_name, wild_max_dmg, partner_name, partner_hp)
+
+        if partner_hp > 0 and wild_hp <= 0:
+            fainted_wild_count += 1
+            print(f"Wild {wild_name} fainted! Total defeated: {fainted_wild_count}")
+
+    print("\n=== BLACKED OUT ===")
+    print(f"{partner_name} fainted! You defeated {fainted_wild_count} wild Pokémon before rushing to the Pokémon Center.")
+
+
+if __name__ == "__main__":
+    main()
