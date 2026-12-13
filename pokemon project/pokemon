@@ -3,14 +3,14 @@ import random
 
 def choose_starter():
     """Randomly assigns the player a partner Pokémon from a list for each run."""
-    starters = ["Pikachu", "infernape", "oshawott", "decidueye", "krookodile"]
+    starters = ["Pikachu", "Infernape", "Empoleon", "Decidueye", "Krookodile"]
     partner = random.choice(starters)
     return partner
 
 
 def spawn_wild_pokemon():
     """Selects a random wild Pokémon from a list and returns its name, HP, and max damage."""
-    wild_list = ["Falinks", "Tyranitar", "gholdengo", "lilligant", "sharpedo"]
+    wild_list = ["Falinks", "Tyranitar", "Gholdengo", "Lilligant", "Sharpedo"]
     wild_name = random.choice(wild_list)
 
     if wild_name == "Falinks":
@@ -28,18 +28,42 @@ def spawn_wild_pokemon():
 
 
 def player_fight(partner_name, wild_name, wild_hp):
-    """Handles the partner Pokémon's attack with a random chance to hit."""
+    print("\nChoose an attack:")
+    print("[1] Tackle")
+    print("[2] Brick Break")
+
+    choice = input("Choose an attack: ").strip()
+
+    if choice == "1":
+        move_name = "Tackle"
+        accuracy = 90
+        damage = random.randint(10, 20)
+
+    elif choice == "2": 
+        move_name = "Brick Break"
+        accuracy = 50
+        damage = random.randint(25, 40)
+
+    else: 
+        print("Invalid option! You lost a turn.")
+        return wild_hp
+
     hit_chance = random.randint(1, 100)
 
-    if hit_chance <= 85:  # 85% accuracy
-        damage = random.randint(10, 20)
+    if hit_chance <= accuracy:
+        critical_chance = random.randint(1, 100)
+
+        if critical_chance <= 10:
+            damage *= 2
+
         wild_hp -= damage
-        print(f"{partner_name} used Tackle on wild {wild_name} for {damage} damage!")
-    else:
-        print(f"{partner_name} attacked, but wild {wild_name} dodged it!")
+        print(f"{partner_name} used {move_name}!")
+        print("Critical Hit!")
+        print(f"Wild {wild_name} took {damage} damage!")
+    else: 
+        print(f"{partner_name} used {move_name}, but {wild_name} dodged it!")
 
-    return wild_hp
-
+    return max(0, wild_hp)
 
 def player_run(wild_name):
     """Handles attempting to flee from battle with a random chance of success."""
