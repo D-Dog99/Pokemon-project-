@@ -85,6 +85,16 @@ def wild_attack(wild_name, max_damage, partner_name, partner_hp):
 
     return partner_hp
 
+def health_bar(name, hp, max_hp):
+    hp = max(0, min(hp, max_hp))
+
+    filled = int((hp / max_hp) * 20)
+    empty = 20 - filled
+
+    bar = "#" * filled + "-" * empty
+
+    print(f"{name}: [{bar}] {hp}/{max_hp} HP")
+
 
 def main():
     partner_name = choose_starter()
@@ -98,11 +108,17 @@ def main():
     # Outer while loop: continues while your Pokémon still has HP
     while partner_hp > 0:
         wild_name, wild_hp, wild_max_dmg = spawn_wild_pokemon()
+        wild_max_hp = wild_hp
         print(f"\nA wild {wild_name} appeared! (HP: {wild_hp})")
 
         # Inner while loop: runs the current encounter
         while wild_hp > 0 and partner_hp > 0:
-            print(f"\n{partner_name} HP: {partner_hp} | Potions: {potions} | Wild {wild_name} HP: {wild_hp}")
+            print("\n--- Battle ---")
+
+            health_bar(partner_name, partner_hp, 100)
+            health_bar(wild_name, wild_hp, wild_max_hp)
+
+            print(f"Potions remaining: {potions}")
             choice = input("Choose an action - [1] Fight, [2] Run, [3] Bag (Potion): ").strip()
 
             if choice == "1":
