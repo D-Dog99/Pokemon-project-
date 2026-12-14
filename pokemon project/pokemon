@@ -1,36 +1,58 @@
 import random
 
+class Pokemon:
+    def __init__(self, name, hp, max_damage, pokemon_type, move):
+        self.name = name
+        self.hp = hp
+        self.max_damage = max_damage
+        self.pokemon_type = pokemon_type
+        self.move = move
 
 def choose_starter():
-    """Randomly assigns the player a partner Pokémon from a list for each run."""
-    starters = ["Pikachu", "Infernape", "Empoleon", "Decidueye", "Krookodile"]
-    partner = random.choice(starters)
-    return partner
+    """Player chooses their partner Pokemon from the list."""
+    starters = [
+        Pokemon("Pikachu", 100, 40, "Electric", "Thunderbolt"),
+        Pokemon("Infernape", 100, 40, "Fire", "Flamethrower"),
+        Pokemon("Empoleon", 100, 40, "Water", "Hydro Pump"),
+        Pokemon("Torterra", 100, 40, "Grass", "Wood Hammer"),
+        Pokemon("Krookodile", 100, 40, "Ground", "Earthquake")
 
+    ]
+
+    print("\nChoose your starter!")
+
+    for i in range(len(starters)):
+        print(f"[{i + 1}] {starters[i].name} ({starters[i].pokemon_type})")
+
+    while True:
+        choice = input("Chooose your starter: ").strip()
+        if choice in ["1", "2", "3", "4", "5"]:
+            partner = starters[int(choice) - 1]
+            return partner
+        else:
+            print("Invalid choice! Please try again!")
+        
 
 def spawn_wild_pokemon():
     """Selects a random wild Pokémon from a list and returns its name, HP, and max damage."""
-    wild_list = ["Falinks", "Tyranitar", "Gholdengo", "Lilligant", "Sharpedo"]
-    wild_name = random.choice(wild_list)
+    wild_list = [
+        Pokemon("Falinks", 50, 12, "Fighting", "Close Combat"),
+        Pokemon("Tyranitar", 80, 20, "Rock", "Stone Edge"),
+        Pokemon("Gholdengo", 70,18, "Steel", "Make it Rain"),
+        Pokemon("Lilligent", 65, 17, "Grass", "Solar Beam"),
+        Pokemon("Sharpedo", 55, 14, "Water", "Hydro Pump")
 
-    if wild_name == "Falinks":
-        return wild_name, 50, 12
-    elif wild_name == "Tyranitar":
-        return wild_name, 80, 20
-    elif wild_name == "gholdengo":
-        return wild_name, 70, 18
-    elif wild_name == "lilligant":
-        return wild_name, 65, 17
-    elif wild_name == "sharpedo":
-        return wild_name, 55, 14
-    else:  # Fallback
-        return wild_name, 40, 10
+    ]
+
+    wild_pokemon = random.choice(wild_list)
+
+    return wild_pokemon
 
 
-def player_fight(partner_name, wild_name, wild_hp):
+def player_fight(partner_name, wild_name, wild_hp, partner_move):
     print("\nChoose an attack:")
     print("[1] Tackle")
-    print("[2] Brick Break")
+    print(f"[2] {partner_move}")
 
     choice = input("Choose an attack: ").strip()
 
@@ -40,7 +62,7 @@ def player_fight(partner_name, wild_name, wild_hp):
         damage = random.randint(10, 20)
 
     elif choice == "2": 
-        move_name = "Brick Break"
+        move_name = partner_move
         accuracy = 50
         damage = random.randint(25, 40)
 
@@ -96,18 +118,19 @@ def player_use_item(partner_name, partner_hp, potions):
     return partner_hp, potions
 
 
-def wild_attack(wild_name, max_damage, partner_name, partner_hp):
+def wild_attack(wild_name, max_damage, partner_name, partner_hp, wild_move):
     """Handles the wild Pokémon's turn to attack."""
     hit_chance = random.randint(1, 100)
 
     if hit_chance <= 75:  # 75% accuracy
         damage = random.randint(3, max_damage)
         partner_hp -= damage
-        print(f"Wild {wild_name} attacked {partner_name} for {damage} damage!")
-    else:
-        print(f"Wild {wild_name}'s attack missed!")
 
-    return partner_hp
+        print(f"Wild {wild_name} used {wild_move} for {damage} damage!")
+    else:
+        print(f"Wild {wild_name} used {wild_move}, but it {partner_name} dodged it!")
+
+    return max (0, partner_hp)
 
 def health_bar(name, hp, max_hp):
     hp = max(0, min(hp, max_hp))
@@ -121,17 +144,30 @@ def health_bar(name, hp, max_hp):
 
 
 def main():
-    partner_name = choose_starter()
-    partner_hp = 100
+    print("=== POKÉMON MYSTERY CAVERN ===")
+
+    partner = choose_starter()
+
+    partner_name = partner.name
+    partner_hp = partner.hp
+    partner_type = partner.pokemon_type
+    partner_move = partner.move
+
     potions = 3
     fainted_wild_count = 0
 
-    print("=== POKÉMON MYSTERY CAVERN ===")
-    print(f"Your random partner for this run is {partner_name}!\n")
+    print(f"You chose {partner_name} as your partner!\n")
 
     # Outer while loop: continues while your Pokémon still has HP
     while partner_hp > 0:
-        wild_name, wild_hp, wild_max_dmg = spawn_wild_pokemon()
+        wild_pokemon = spawn_wild_pokemon()
+
+        wild_name = wild_pokemon.name
+        wild_hp = wild_pokemon.hp
+        wild_max_dmg = wild_pokemon.max_damage
+        wild_type = wild_pokemon.pokemon_type
+        wild_move = wild_pokemon.move
+
         wild_max_hp = wild_hp
         print(f"\nA wild {wild_name} appeared! (HP: {wild_hp})")
 
@@ -139,14 +175,15 @@ def main():
         while wild_hp > 0 and partner_hp > 0:
             print("\n--- Battle ---")
 
-            health_bar(partner_name, partner_hp, 100)
-            health_bar(wild_name, wild_hp, wild_max_hp)
+            health_bar(f"{partner_name} ({partner_type})", partner_hp, partner.hp)
+            health_bar(f"{wild_name} ({wild_type})", wild_hp, wild_max_hp)
+           
 
             print(f"Potions remaining: {potions}")
             choice = input("Choose an action - [1] Fight, [2] Run, [3] Bag (Potion): ").strip()
 
             if choice == "1":
-                wild_hp = player_fight(partner_name, wild_name, wild_hp)
+                wild_hp = player_fight(partner_name, wild_name, wild_hp, partner_move)
             elif choice == "2":
                 escaped = player_run(wild_name)
                 if escaped:
@@ -158,7 +195,7 @@ def main():
 
             # Wild Pokémon attacks if it hasn't fainted
             if wild_hp > 0:
-                partner_hp = wild_attack(wild_name, wild_max_dmg, partner_name, partner_hp)
+                partner_hp = wild_attack(wild_name, wild_max_dmg, partner_name, partner_hp, wild_move)
 
         if partner_hp > 0 and wild_hp <= 0:
             fainted_wild_count += 1
