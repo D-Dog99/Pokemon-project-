@@ -231,7 +231,11 @@ def main():
             elif choice == "2":
                 escaped = player_run(wild_name)
                 if escaped:
-                    break
+                    print("\n=== GAME OVER ===")
+                    print(f"{partner_name} escaped!")
+                    print(f"Total Pokemon deafeated: {fainted_wild_count}")
+
+                    return
             elif choice == "3":
                 partner_hp, potions = player_use_item(partner_name, partner_hp, potions)
             else:
@@ -250,4 +254,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nGame exited. Thanks for playing!")
