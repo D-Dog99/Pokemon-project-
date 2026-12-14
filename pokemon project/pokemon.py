@@ -56,7 +56,7 @@ def spawn_wild_pokemon():
         Pokemon("Gholdengo", 70,18, "Steel", "Make it Rain"),
         Pokemon("Lilligent", 65, 17, "Grass", "Solar Beam"),
         Pokemon("Sharpedo", 55, 14, "Water", "Hydro Pump"),
-        Pokemon("Groudon", 85, 25, "Ground", "Precipice Blades")
+        Pokemon("Mudsdale", 85, 20, "Ground", "Stamina")
 
     ]
 
