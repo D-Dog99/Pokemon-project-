@@ -8,8 +8,23 @@ class Pokemon:
         self.pokemon_type = pokemon_type
         self.move = move
 
+def type_effectiveness(attack_type, defender_type):
+    type_chart = {
+        "Normal": {"Rock": 0.5, "Steel": 0.5},
+        "Electric": {"Water": 2, "Grass": 0.5, "Ground": 0},
+        "Fire": {"Grass": 2, "Steel": 2, "Water": 0.5, "Rock": 0.5},
+        "Water": {"Fire": 2, "Ground": 2, "Rock": 2, "Water": 0.5, "Grass": 0.5},
+        "Grass": {"Water": 2, "Ground": 2, "Rock": 2, "Fire": 0.5, "Grass": 0.5, "Steel": 0.5},
+        "Ground": {"Electric": 2, "Fire":2, "Rock": 2, "Steel": 2, "Grass": 0.5},
+        "Fighting": {"Rock": 2, "Steel": 2},
+        "Rock": {"Fire": 2, "Fighting": 0.5, "Ground": 0.5, "Steel": 0.5}
+        
+        }
+    return type_chart.get(attack_type, {}).get(defender_type, 1)
+
 def choose_starter():
     """Player chooses their partner Pokemon from the list."""
+    
     starters = [
         Pokemon("Pikachu", 100, 40, "Electric", "Thunderbolt"),
         Pokemon("Infernape", 100, 40, "Fire", "Flamethrower"),
@@ -40,7 +55,8 @@ def spawn_wild_pokemon():
         Pokemon("Tyranitar", 80, 20, "Rock", "Stone Edge"),
         Pokemon("Gholdengo", 70,18, "Steel", "Make it Rain"),
         Pokemon("Lilligent", 65, 17, "Grass", "Solar Beam"),
-        Pokemon("Sharpedo", 55, 14, "Water", "Hydro Pump")
+        Pokemon("Sharpedo", 55, 14, "Water", "Hydro Pump"),
+        Pokemon("Groudon", 85, 25, "Ground", "Precipice Blades")
 
     ]
 
@@ -49,7 +65,7 @@ def spawn_wild_pokemon():
     return wild_pokemon
 
 
-def player_fight(partner_name, wild_name, wild_hp, partner_move):
+def player_fight(partner_name, wild_name, wild_hp, partner_move, partner_type, wild_type):
     print("\nChoose an attack:")
     print("[1] Tackle")
     print(f"[2] {partner_move}")
@@ -58,11 +74,13 @@ def player_fight(partner_name, wild_name, wild_hp, partner_move):
 
     if choice == "1":
         move_name = "Tackle"
+        attack_type = "Normal"
         accuracy = 90
         damage = random.randint(10, 20)
 
     elif choice == "2": 
         move_name = partner_move
+        attack_type = partner_type
         accuracy = 50
         damage = random.randint(25, 40)
 
@@ -70,22 +88,34 @@ def player_fight(partner_name, wild_name, wild_hp, partner_move):
         print("Invalid option! You lost a turn.")
         return wild_hp
 
-    hit_chance = random.randint(1, 100)
+    hit_chance = random.randint(1, 10)
 
     if hit_chance <= accuracy:
+        print(f"{partner_name} used {move_name}!")
+        effectiveness = type_effectiveness(attack_type, wild_type)
         critical_chance = random.randint(1, 100)
 
-        if critical_chance <= 10:
+        if critical_chance <= 10 and effectiveness > 0:
             damage *= 2
+            print("Critical Hit!)")
+
+        damage = int(damage * effectiveness)
+
+        if effectiveness == 2:
+            print("It's super effective!")
+        elif effectiveness == 0.5:
+            print("It's not very effective...")
+
+        elif effectiveness == 0:
+            print(f"It doesn't affect {wild_name}!")
 
         wild_hp -= damage
-        print(f"{partner_name} used {move_name}!")
-        print("Critical Hit!")
         print(f"Wild {wild_name} took {damage} damage!")
-    else: 
+    else:
         print(f"{partner_name} used {move_name}, but {wild_name} dodged it!")
 
     return max(0, wild_hp)
+
 
 def player_run(wild_name):
     """Handles attempting to flee from battle with a random chance of success."""
@@ -118,19 +148,33 @@ def player_use_item(partner_name, partner_hp, potions):
     return partner_hp, potions
 
 
-def wild_attack(wild_name, max_damage, partner_name, partner_hp, wild_move):
+def wild_attack(wild_name, max_damage, partner_name, partner_hp, wild_move, wild_type, partner_type):
     """Handles the wild Pokémon's turn to attack."""
     hit_chance = random.randint(1, 100)
 
     if hit_chance <= 75:  # 75% accuracy
         damage = random.randint(3, max_damage)
+        print(f"Wild {wild_name} used {wild_move}!")
+
+        effectiveness = type_effectiveness(wild_type, partner_type)
+        damage = int(damage * effectiveness)
+
+        if effectiveness == 2:
+            print("It's super effective!")
+            
+        elif effectiveness == 0.5:
+            print("It's not very effective...")
+        
+        elif effectiveness == 0:
+            print(f"It doesn't affect {partner_name}!")
+
         partner_hp -= damage
-
-        print(f"Wild {wild_name} used {wild_move} for {damage} damage!")
+        print(f"{partner_name} took {damage} damage!")
     else:
-        print(f"Wild {wild_name} used {wild_move}, but it {partner_name} dodged it!")
+        print(f"Wild {wild_name} used {wild_move}, but {partner_name} dodged it!")
 
-    return max (0, partner_hp)
+    return max(0, partner_hp)
+
 
 def health_bar(name, hp, max_hp):
     hp = max(0, min(hp, max_hp))
@@ -183,7 +227,7 @@ def main():
             choice = input("Choose an action - [1] Fight, [2] Run, [3] Bag (Potion): ").strip()
 
             if choice == "1":
-                wild_hp = player_fight(partner_name, wild_name, wild_hp, partner_move)
+                wild_hp = player_fight(partner_name, wild_name, wild_hp, partner_move, partner_type, wild_type)
             elif choice == "2":
                 escaped = player_run(wild_name)
                 if escaped:
@@ -195,7 +239,7 @@ def main():
 
             # Wild Pokémon attacks if it hasn't fainted
             if wild_hp > 0:
-                partner_hp = wild_attack(wild_name, wild_max_dmg, partner_name, partner_hp, wild_move)
+                partner_hp = wild_attack(wild_name, wild_max_dmg, partner_name, partner_hp, wild_move, wild_type, partner_type)
 
         if partner_hp > 0 and wild_hp <= 0:
             fainted_wild_count += 1
